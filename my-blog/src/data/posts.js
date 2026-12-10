@@ -856,152 +856,148 @@ $$
     content: String.raw`
 <p><em>By Jason Meng, Founder &amp; CEO of Lucia Protocol</em></p>
 
-<p>I recently spent a few days at an e-commerce conference, walking the floor and talking with founders. Almost everyone I met was running Meta ads, and they all had the same worries.</p>
-
-<p>One founder sells jewelry. His ads are beautiful: close-ups of gold catching the light, worn by real customers. He uses Triple Whale to work out which ads are paying off.</p>
-
-<p>Another was a two-person startup from France. They turn people's memories into personalized songs, with lyrics written around a moment that matters: a first dance, a parent's retirement, a friend who moved away. It's one of the most emotional products I've seen.</p>
-
-<p>The products are very different, but both founders kept coming back to the same two questions:</p>
+<p>Thank you to everyone I met at the conference last week. I talked with a lot of founders who run e-commerce stores, and almost all of you are running Meta ads. The same two questions came up again and again:</p>
 
 <ol>
   <li><strong>Which ad actually made this sale?</strong></li>
-  <li><strong>What happens to the shopper who <em>almost</em> bought?</strong></li>
+  <li><strong>And once I know, what should I do about it?</strong></li>
 </ol>
 
-<p>I founded Lucia Protocol to answer both. This post explains, without the jargon, why those answers are getting harder to find, and how we built Lucia to find them.</p>
+<p>I promised a few of you a proper answer, so here it is. It's written for CEOs, not engineers. The short version: attribution has changed a lot in the last year, and the question is no longer which dashboard to buy. It's whether your data can act for you.</p>
 
 <hr />
 
-<h2>The invisible leak in your ad spend</h2>
+<h2>How attribution has changed</h2>
 
-<p>Here's a journey that happens thousands of times a day.</p>
-
-<pre class="mermaid">
-flowchart LR
-    A["Sees your Instagram ad<br/>on her iPhone and taps"] --> C["Adds a necklace<br/>to her cart, then leaves"]
-    C --> E["Comes back two days later<br/>on her laptop and buys"]
-    E --> G["Your dashboard says:<br/>'Direct traffic'"]
-    style G fill:#ffe1db,stroke:#ff6f59,color:#5a1a10
-</pre>
-
-<p>Your ad did its job. It found the customer, made her want the necklace, and brought her to your store. But by the time she paid, the link between the ad and the sale was gone, so the credit went to "direct" or to nothing at all.</p>
-
-<p>Part of the cause is Apple. With each recent iPhone update, Safari has made it harder to follow a shopper from an ad to a purchase:</p>
-
-<ul>
-  <li><strong>iOS 17</strong> started removing ad click codes (the tags Meta and Google add to links) from links opened in Mail, Messages and Private Browsing.</li>
-  <li><strong>iOS 26</strong> turned on protection against device fingerprinting for everyone using Safari.</li>
-  <li><strong>iOS 27</strong>, released this September, went further. Safari now blocks a list of third-party tracking services outright.</li>
-</ul>
-
-<p>These are reasonable privacy choices, and shoppers like them. But they leave a gap. <strong>When the thread between ad and sale breaks, three things go wrong at once:</strong></p>
-
-<ul>
-  <li><strong>Your best creative looks average.</strong> If a third of its sales get credited to "direct", you may pause the ad that's actually working.</li>
-  <li><strong>Meta learns from bad data.</strong> The algorithm puts your budget behind whatever it <em>can</em> see convert, not what actually converts.</li>
-  <li><strong>Your ROAS looks worse than it is,</strong> so every decision about budget is made with one eye closed.</li>
-</ul>
-
-<p>If you're the kind of founder who lives in creative (choosing the hook, the music, the first three seconds), this matters most to you. <strong>You're being graded on an incomplete test.</strong></p>
-
-<hr />
-
-<h2>Why "add another pixel" isn't the answer</h2>
-
-<p>Most attribution tools work the same basic way. A small piece of code on your site (a "pixel") gives each visitor an ID, stores it in a cookie, and tries to connect that ID to a sale later.</p>
-
-<p>The better tools, Triple Whale included, have done serious work here. Their pixel runs on your own data and checks itself against your Shopify orders, which is a big step up from relying on Meta's pixel alone.</p>
-
-<p>But every approach built on one cookie has the same weak spot: <strong>if the cookie is cleared, capped, blocked, or never set, the thread breaks.</strong> Switch from phone to laptop, open the link inside Instagram's in-app browser, or come back after a week, and the shopper turns into a stranger again.</p>
-
-<hr />
-
-<h2>How Lucia keeps the thread</h2>
-
-<p>Lucia doesn't depend on any single cookie. We use three layers, and each one covers the gaps the others leave.</p>
+<p>Over the past ten years, measuring ads has gone through three stages.</p>
 
 <pre class="mermaid">
 flowchart TD
-    L1["1 · Smart links<br/>Your campaign is tagged in the link itself"] --> P
-    L2["2 · Device continuity<br/>Recognizes a returning visitor on the same device"] --> P
-    L3["3 · Verified identity<br/>Email from an opt-in or checkout"] --> P
-    P(("One shopper,<br/>one story"))
-    P --> R["Accurate credit<br/>for each ad and creative"]
-    P --> M["Personal follow-up<br/>emails that convert"]
+    A["Stage 1: The ad platform<br/>grades itself"] --> B["Stage 2: Dashboards<br/>more data, more work"]
+    B --> C["Stage 3: AI that reads<br/>the data and acts on it"]
+    style C fill:#e6f5c8,stroke:#00463c,stroke-width:2px,color:#00463c
+</pre>
+
+<p><strong>Stage 1: the ad platform grades itself.</strong> You put Meta's pixel on your store and trusted Meta's numbers. That worked well, until Apple's privacy changes started hiding more and more of the journey.</p>
+
+<p><strong>Stage 2: dashboards.</strong> A wave of attribution tools put their own tracking on your store and gave you charts. The data was better, but it created a new job: someone had to log in, read the charts, work out what they meant and then go change the campaigns by hand. Most of these tools were built for this stage, and most still work this way.</p>
+
+<p><strong>Stage 3: AI that acts on the data.</strong> This is where things are now. AI assistants like Claude can read your numbers, explain them in plain English and tell you what to change. You no longer need to spend a morning in a dashboard. You ask a question and get an answer.</p>
+
+<p>The difference matters. A dashboard tells you what happened. An assistant tells you what to do next, and in most cases helps you do it.</p>
+
+<hr />
+
+<h2>The sale your ad made, but never got credit for</h2>
+
+<p>Before AI can give you good advice, it needs the right data. Most stores have a problem here that they don't know about. Here's a journey that happens thousands of times a day:</p>
+
+<pre class="mermaid">
+flowchart TD
+    A["Taps your ad<br/>on their phone"] --> B["Adds an item<br/>to their cart"]
+    B --> C["Buys on their laptop<br/>two days later"]
+    C --> D["Meta reports:<br/>no sale"]
+    style D fill:#ffe1db,stroke:#ff6f59,color:#5a1a10
+</pre>
+
+<p>Your ad did its job. It found the customer and made them want the product. But they finished on a different device, so Meta never saw the sale. Your own store reports may call it "direct" traffic, or nothing at all.</p>
+
+<p>Apple has made this worse with each iPhone update. Safari now removes ad tracking codes from many links, blocks device fingerprinting and, since iOS 27 this September, blocks a list of third-party tracking services outright. These are reasonable privacy choices, but they leave a gap. When the link between ad and sale breaks, three things go wrong:</p>
+
+<ul>
+  <li><strong>Your best ads look average.</strong> If a third of an ad's sales go missing, you may turn off the ad that's actually working.</li>
+  <li><strong>Meta learns from bad data.</strong> Its algorithm puts your budget behind what it <em>can</em> see sell, not what actually sells. Its targeting gets worse at finding your real buyers.</li>
+  <li><strong>Your return on ad spend looks worse than it is,</strong> so you spend less than you should on the campaigns that pay.</li>
+</ul>
+
+<hr />
+
+<h2>How Lucia keeps the link between ad and sale</h2>
+
+<p>Most tracking depends on a single cookie in a single browser. When the shopper changes device, clears their browser or opens your link inside Instagram, that cookie is gone. Lucia uses three layers, so when one fails, another covers it.</p>
+
+<pre class="mermaid">
+flowchart LR
+    L1["Smart links"] --> P
+    L2["Same-device<br/>recognition"] --> P
+    L3["Verified email"] --> P
+    P(("One shopper,<br/>one journey"))
+    P --> R["Credit goes<br/>to the right ad"]
     style P fill:#e6f5c8,stroke:#00463c,stroke-width:2px,color:#00463c
 </pre>
 
-<p><strong>1. Smart links.</strong> When you run ads through Lucia's tracked links, the campaign and creative go <em>inside the link itself</em>, so we know where the shopper came from the moment they land, even when the platform's own click code has been removed along the way.</p>
+<p><strong>1. Smart links.</strong> The campaign and the ad are written into the link itself, so we know where a shopper came from the moment they land, even if Apple has removed Meta's own code.</p>
 
-<p><strong>2. Device continuity.</strong> Lucia uses lightweight, privacy-filtered signals to recognize a returning visitor on the same device, even after their browser storage has been cleared, wherever the browser allows it.</p>
+<p><strong>2. Same-device recognition.</strong> Lucia recognizes a returning visitor on the same device, even after they clear their browser, wherever the browser allows it.</p>
 
-<p><strong>3. Verified identity.</strong> This layer does the most work. When a shopper gives you their email, through a pop-up opt-in, a newsletter sign-up or checkout, Lucia connects their whole history to a real person: the ad they first clicked, the products they looked at, every visit since. When they come back on another device and log in or check out, both journeys join into one.</p>
+<p><strong>3. Verified email.</strong> This is the strongest layer. When a shopper gives you their email, through a sign-up pop-up, a newsletter or checkout, Lucia connects their whole history: the ad they first tapped, what they looked at and every visit since. When they come back on their laptop and check out, the phone visit and the laptop purchase join into one journey.</p>
 
-<p>One rule matters a lot here: <strong>Lucia only joins two visitor histories when it has proof</strong>, such as the same verified email. We don't guess. Guessing inflates your numbers, and inflated numbers are as dangerous as missing ones.</p>
+<p>One rule matters a lot: <strong>Lucia only joins two journeys when it has proof</strong>, such as the same email. We don't guess. Guessing inflates your numbers, and inflated numbers are as dangerous as missing ones.</p>
 
 <hr />
 
-<h2>Analytics tells you what happened. Lucia also does something about it.</h2>
+<h2>Connect Claude, and your data starts working for you</h2>
 
-<p>Most attribution tools stop at the dashboard. You get a chart showing how many carts were abandoned, and then it's your job to fix that, usually in a separate email tool, with separate setup and separate data.</p>
+<p>This is the part that's new. Lucia connects to Claude through MCP, a standard way for AI assistants to plug into your business tools. It takes a few minutes to set up, and you don't need an engineer.</p>
 
-<p><strong>Lucia has follow-up email built into the same workflow.</strong> As soon as a shopper shares their email, through an opt-in or at checkout, Lucia can automatically send emails written for <em>that</em> shopper to bring them back to their cart.</p>
-
-<p>Because the attribution and the email live in one system, the email already knows things a generic reminder can't:</p>
+<p>Once it's connected, you talk to your attribution data the way you'd talk to a sharp head of growth:</p>
 
 <ul>
-  <li><strong>Which ad brought them in,</strong> so the email can echo the same look, message or offer that caught their eye.</li>
-  <li><strong>What they actually looked at,</strong> not just what's in the cart.</li>
-  <li><strong>How close they came,</strong> so a shopper who reached checkout twice gets a different message from one who browsed once.</li>
+  <li><strong>Automatic reports.</strong> "Give me last week's results by ad, including the sales Meta missed." You get a clear summary in plain English, not twelve charts to interpret.</li>
+  <li><strong>Budget rebalancing.</strong> "Which ads are underfunded, and where should I move budget?" Claude compares what each ad really earns, including cross-device sales, and recommends specific moves. You approve them.</li>
+  <li><strong>Better targeting.</strong> "Which audiences actually buy, even if they finish on another device?" When you know who really converts, you can point Meta at more people like them.</li>
+  <li><strong>Recovering lost carts.</strong> When a shopper leaves an email and then leaves your store, Lucia can send a follow-up email written for that shopper, based on the ad that brought them in and what they looked at. When they come back and buy, the sale is credited to the original ad.</li>
 </ul>
 
-<pre class="mermaid">
-sequenceDiagram
-    participant S as Shopper
-    participant St as Your store
-    participant L as Lucia
-    S->>St: Clicks your Reel, browses, adds to cart
-    S->>St: Enters email in a pop-up, then leaves
-    St->>L: Visit, cart and email arrive
-    L->>L: Matches the shopper to the ad they clicked
-    L->>S: Personal email about the item they left behind
-    S->>St: Comes back and buys
-    St->>L: Sale arrives
-    L->>L: Credits the sale to the original ad
-</pre>
+<p>Here's what a Monday morning can look like:</p>
 
-<p>Here's how that might look for the two founders I met:</p>
+<blockquote>
+  <p><strong>You:</strong> How did our Meta ads do last week?</p>
+  <p><strong>Claude:</strong> Revenue from Meta was about 28% higher than Meta's own report shows, because many buyers finished on a second device. Your summer video ad is the biggest winner, but it's getting the smallest budget. I'd move budget over from the two carousel ads, which are losing money once returns are counted. Want me to draft the changes?</p>
+</blockquote>
 
-<p><strong>The jewelry brand.</strong> A shopper taps a Reel of a gold chain necklace, adds it to her cart, and leaves. Instead of a generic "You forgot something!", her email shows that exact necklace styled the way it was in the ad she loved. When she buys, the sale is credited to that Reel, so the founder knows to put more budget behind it.</p>
+<p><em>(This is an illustration of the kind of answer you get, not a real store's numbers.)</em></p>
 
-<p><strong>The memory-song startup.</strong> Someone starts creating a song for their parents' 30th anniversary and drops off at payment. A personalized follow-up reminds them of the moment they were trying to capture, and that the anniversary is coming up. For a product built on emotion, a reminder that <em>feels</em> personal is the difference between a lost cart and a customer who tells their friends.</p>
-
-<p>The goal is simple: <strong>get more of your existing traffic to convert, and know exactly which ads deserve the credit.</strong></p>
+<p>That's the difference between a tool that hands you more work and one that does the work with you.</p>
 
 <hr />
 
-<h2>Lucia vs. Triple Whale, side by side</h2>
+<h2>Why a 20% lift is worth far more than 20%</h2>
 
-<p>Triple Whale is a strong analytics product with deep dashboards, and many great brands use it. Here's an honest comparison of where the two differ.</p>
+<p>If you're running only Meta ads today, this part matters most to you.</p>
+
+<p>Most growing stores reinvest profit into more ads. That creates a loop, and better data speeds up every step of it:</p>
+
+<pre class="mermaid">
+flowchart TD
+    A["Higher margin<br/>per sale"] --> B["More money<br/>for ads"]
+    B --> C["More sales for<br/>Meta to learn from"]
+    C --> D["Better targeting,<br/>cheaper customers"]
+    D --> A
+    style A fill:#e6f5c8,stroke:#00463c,stroke-width:2px,color:#00463c
+</pre>
+
+<p>Here's a simple example. A store sells a $100 product and keeps $40 after product costs and shipping. It spends $30 on ads to win each sale, so it makes $10 profit per order. Each month, it reinvests a quarter of its profit into a bigger ad budget.</p>
+
+<p>Now suppose better attribution stops it wasting $2 per sale on ads that don't work. Ad cost drops to $28, and profit per order rises from $10 to $12, a 20% lift.</p>
 
 <div class="table-wrap">
 <table>
   <thead>
-    <tr><th></th><th>Triple Whale</th><th>Lucia</th></tr>
+    <tr><th></th><th>Today</th><th>With better data</th></tr>
   </thead>
   <tbody>
-    <tr><th>Main job</th><td>Analytics and attribution dashboards</td><td>Attribution <strong>plus</strong> follow-up that brings shoppers back</td></tr>
-    <tr><th>How it follows shoppers</th><td>First-party pixel with server-side matching to your orders</td><td>Three layers: smart links, device continuity and verified identity</td></tr>
-    <tr><th>Abandoned-cart emails</th><td>Sends enriched events into Klaviyo through its Sonar add-on; you build and run the flows in Klaviyo</td><td>Built into the same workflow, starting as soon as an email is captured</td></tr>
-    <tr><th>Personalization</th><td>Based on what your email tool can do with the events</td><td>Each email can use the ad, products and visit history of that shopper</td></tr>
-    <tr><th>Tools you need</th><td>Triple Whale + Klaviyo</td><td>Lucia</td></tr>
-    <tr><th>Crypto wallets</th><td>Not a focus</td><td>Links wallets automatically, for brands that sell to web3 audiences</td></tr>
+    <tr><th>Ad cost per sale</th><td>$30</td><td>$28</td></tr>
+    <tr><th>Profit per sale</th><td>$10</td><td>$12</td></tr>
+    <tr><th>Monthly ad budget, starting</th><td>$10,000</td><td>$10,000</td></tr>
+    <tr><th>Monthly ad budget after 12 months</th><td>about $26,000</td><td>about $34,000</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>If you only want dashboards, Triple Whale is a solid choice. If you want to <strong>recover the shoppers you're already paying to reach</strong>, and see the full path from ad to sale, that's what we built Lucia for.</p>
+<p>A 20% better margin turns into a business roughly 30% bigger within a year, from the same starting budget. And that's before the second effect: when Meta sees more of your real sales, its targeting improves, so each new customer gets cheaper, which feeds the loop again.</p>
+
+<p>Real numbers are messier. Ads usually get more expensive as you scale, so treat this as an illustration, not a forecast. But the direction holds. Small improvements in margin compound, and the stores that see their true numbers can grow faster than the ones that don't.</p>
 
 <hr />
 
@@ -1011,34 +1007,32 @@ sequenceDiagram
 
 <ul>
   <li><strong>Sensitive fields are never tracked.</strong> Passwords, card numbers and similar fields are filtered out on the shopper's own device, before anything is sent.</li>
-  <li><strong>Your data stays yours.</strong> Lucia works with your store's own first-party data. We don't sell it or pool it with other brands.</li>
-  <li><strong>Verified identity comes first.</strong> The strongest signal in Lucia is an email the shopper chose to give you, not hidden tracking.</li>
+  <li><strong>Your data stays yours.</strong> Lucia works with your store's own data. We don't sell it or pool it with other brands.</li>
+  <li><strong>Verified email comes first.</strong> The strongest signal in Lucia is an email the shopper chose to give you, not hidden tracking.</li>
   <li><strong>Consent-ready.</strong> In the EU and UK, Lucia is designed to load only after the shopper agrees, through your existing consent banner.</li>
 </ul>
-
-<p>The future of marketing isn't tracking people who don't want to be tracked. It's making the most of the customers who <em>do</em> raise their hand.</p>
 
 <hr />
 
 <h2>Getting started</h2>
 
-<p>Setup takes minutes, not a sprint:</p>
+<p>Setup takes minutes:</p>
 
 <ol>
-  <li>Sign up at <strong><a href="https://app.luciaprotocol.com" target="_blank" rel="noopener noreferrer">app.luciaprotocol.com</a></strong> and generate your API key.</li>
-  <li>Add one line of code to your store, or connect your Shopify store directly.</li>
-  <li>Start sending your ads through Lucia's smart links and turn on abandoned-cart follow-up.</li>
+  <li>Sign up at <strong><a href="https://app.luciaprotocol.com" target="_blank" rel="noopener noreferrer">app.luciaprotocol.com</a></strong>.</li>
+  <li>Connect your Shopify store, or add one line of code to your site.</li>
+  <li>Connect Claude, and ask it your first question about last week's ads.</li>
 </ol>
 
-<p>Developer docs are at <strong><a href="https://docs.luciaprotocol.com" target="_blank" rel="noopener noreferrer">docs.luciaprotocol.com</a></strong>.</p>
+<p>If your team wants the technical details, our docs are at <a href="https://docs.luciaprotocol.com" target="_blank" rel="noopener noreferrer">docs.luciaprotocol.com</a>.</p>
 
-<p>If you're spending real money on Meta and can't say with confidence which creative is driving sales, I'd love to talk. You can read more of my writing at <a href="https://jasonmeng.org">jasonmeng.org</a>.</p>
+<p>If we met at the conference, it was great talking with you, and I'd be glad to walk you through your own numbers. If you're spending real money on Meta and can't say with confidence which ads are driving sales, that's exactly the conversation I'd like to have.</p>
 
 <p><em>— Jason Meng, Founder &amp; CEO, Lucia Protocol</em></p>
 
 <hr />
 
-<p class="sources"><strong>Sources:</strong> <a href="https://kb.triplewhale.com/en/articles/5960325-how-the-triple-pixel-works" target="_blank" rel="noopener noreferrer">Triple Whale: How the Triple Pixel works</a> · <a href="https://kb.triplewhale.com/en/articles/9449647-sonar-data-enrichment-for-klaviyo" target="_blank" rel="noopener noreferrer">Triple Whale: Sonar data enrichment for Klaviyo</a> · <a href="https://www.triplewhale.com/blog/ios-27-tracking" target="_blank" rel="noopener noreferrer">Triple Whale: What Safari 27's tracking block means</a> · <a href="https://www.singular.net/blog/ios-26-wwdc-privacy/" target="_blank" rel="noopener noreferrer">Singular: iOS 26 privacy changes</a> · <a href="https://ppc.land/safari-27-blocks-identity-firms-that-turn-email-addresses-into-tracking-ids/" target="_blank" rel="noopener noreferrer">PPC Land: Safari 27 blocks identity firms</a></p>
+<p class="sources"><strong>Sources:</strong> <a href="https://www.singular.net/blog/ios-26-wwdc-privacy/" target="_blank" rel="noopener noreferrer">Singular: iOS 26 privacy changes</a> · <a href="https://ppc.land/safari-27-blocks-identity-firms-that-turn-email-addresses-into-tracking-ids/" target="_blank" rel="noopener noreferrer">PPC Land: Safari 27 blocks identity firms</a></p>
 `,
   }
 ];

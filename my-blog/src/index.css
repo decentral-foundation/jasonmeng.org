@@ -153,3 +153,16 @@
   font-size: 0.9em;
   color: #4b5563;
 }
+
+.prose blockquote {
+  border-left: 4px solid #00463c;
+  background-color: #f8f9fa;
+  padding: 1em 1.25em 0.1em;
+  margin: 1.5em 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.prose pre.mermaid svg {
+  display: block;
+  margin: 0 auto;
+}

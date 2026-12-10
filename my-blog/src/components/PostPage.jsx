@@ -42,7 +42,18 @@ function PostPage() {
     let cancelled = false;
     import('mermaid').then(({ default: mermaid }) => {
       if (cancelled) return;
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral' });
+      // SVG text labels, not HTML ones: the post's .prose styles (paragraph
+      // margins, <pre> white-space) leak into HTML labels and clip them.
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'neutral',
+        // Time-based ids can repeat when diagrams render in the same
+        // millisecond, and diagrams that share an id break each other.
+        deterministicIds: true,
+        htmlLabels: false,
+        flowchart: { htmlLabels: false, wrappingWidth: 400 },
+      });
       mermaid.run({ nodes: el.querySelectorAll('pre.mermaid') });
     });
     return () => { cancelled = true; };
