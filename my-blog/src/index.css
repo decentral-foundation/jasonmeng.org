@@ -166,3 +166,13 @@
   display: block;
   margin: 0 auto;
 }
+
+/* Comparison table: highlight the winning column */
+.prose table.compare td.win {
+  background-color: #f1f9e4;
+}
+
+.prose table.compare thead th:last-child {
+  background-color: #e6f5c8;
+  color: #00463c;
+}

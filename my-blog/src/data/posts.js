@@ -962,6 +962,32 @@ flowchart LR
 
 <hr />
 
+<h2>Lucia vs. Triple Whale</h2>
+
+<p>Several of you asked how Lucia compares with Triple Whale, so here's a direct answer. Triple Whale is a well-known analytics product, and it has added AI features of its own. The difference is what happens after the AI answers your question.</p>
+
+<div class="table-wrap">
+<table class="compare">
+  <thead>
+    <tr><th></th><th>Triple Whale</th><th>Lucia</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>What Claude can do</th><td>Read your data and answer questions. Triple Whale describes its Claude connector as read-only.</td><td class="win">Read your data, answer questions <strong>and act</strong>, such as setting up or pausing follow-up email campaigns, with your approval.</td></tr>
+    <tr><th>Abandoned-cart emails</th><td>Sends extra shopper data into Klaviyo. You build and run the emails in Klaviyo.</td><td class="win"><strong>Built in.</strong> Follow-up starts as soon as a shopper gives their email.</td></tr>
+    <tr><th>Tools you pay for</th><td>Triple Whale + Klaviyo</td><td class="win"><strong>Lucia</strong></td></tr>
+    <tr><th>Personal follow-up</th><td>Limited to what your email tool does with the data it receives.</td><td class="win">Each email can use the <strong>ad, the products and the visits</strong> of that shopper.</td></tr>
+    <tr><th>Following shoppers across devices</th><td>A tracking pixel on your store, matched to your orders.</td><td class="win"><strong>Three layers:</strong> smart links, same-device recognition and verified email. Journeys join only when there's proof.</td></tr>
+    <tr><th>Crypto wallets</th><td>Not a focus.</td><td class="win"><strong>Linked automatically,</strong> for brands that sell to web3 audiences.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><em>Comparison as of December 2026, based on Triple Whale's published documentation, linked in the sources below.</em></p>
+
+<p>If what you want is a dashboard, Triple Whale is a mature choice. If you want the shoppers you're already paying to reach to actually come back and buy, with an AI that helps you act on your numbers rather than just read them, that's what we built Lucia for.</p>
+
+<hr />
+
 <h2>Why a 20% lift is worth far more than 20%</h2>
 
 <p>If you're running only Meta ads today, this part matters most to you.</p>
@@ -1032,7 +1058,7 @@ flowchart TD
 
 <hr />
 
-<p class="sources"><strong>Sources:</strong> <a href="https://www.singular.net/blog/ios-26-wwdc-privacy/" target="_blank" rel="noopener noreferrer">Singular: iOS 26 privacy changes</a> · <a href="https://ppc.land/safari-27-blocks-identity-firms-that-turn-email-addresses-into-tracking-ids/" target="_blank" rel="noopener noreferrer">PPC Land: Safari 27 blocks identity firms</a></p>
+<p class="sources"><strong>Sources:</strong> <a href="https://kb.triplewhale.com/en/articles/15463483-how-to-connect-triple-whale-to-claude-with-the-mcp" target="_blank" rel="noopener noreferrer">Triple Whale: Connecting Triple Whale to Claude</a> · <a href="https://kb.triplewhale.com/en/articles/5960325-how-the-triple-pixel-works" target="_blank" rel="noopener noreferrer">Triple Whale: How the Triple Pixel works</a> · <a href="https://kb.triplewhale.com/en/articles/9449647-sonar-data-enrichment-for-klaviyo" target="_blank" rel="noopener noreferrer">Triple Whale: Sonar data enrichment for Klaviyo</a> · <a href="https://www.singular.net/blog/ios-26-wwdc-privacy/" target="_blank" rel="noopener noreferrer">Singular: iOS 26 privacy changes</a> · <a href="https://ppc.land/safari-27-blocks-identity-firms-that-turn-email-addresses-into-tracking-ids/" target="_blank" rel="noopener noreferrer">PPC Land: Safari 27 blocks identity firms</a></p>
 `,
   }
 ];
