@@ -34,6 +34,20 @@ function PostPage() {
     return () => { cancelled = true; };
   }, [post]);
 
+  // Render diagrams written as <pre class="mermaid">...</pre>.
+  // Mermaid is loaded lazily, only for posts that contain a diagram.
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el || !post.content.includes('class="mermaid"')) return;
+    let cancelled = false;
+    import('mermaid').then(({ default: mermaid }) => {
+      if (cancelled) return;
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral' });
+      mermaid.run({ nodes: el.querySelectorAll('pre.mermaid') });
+    });
+    return () => { cancelled = true; };
+  }, [post]);
+
   const handleLoginClick = () => {
     console.log('Login button clicked');
 

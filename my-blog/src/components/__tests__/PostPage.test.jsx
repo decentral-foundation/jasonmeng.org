@@ -20,6 +20,9 @@ vi.mock('../../lucia', () => ({
   },
 }));
 
+const mermaid = vi.hoisted(() => ({ initialize: vi.fn(), run: vi.fn() }));
+vi.mock('mermaid', () => ({ default: mermaid }));
+
 vi.mock('../../data/posts', () => ({
   posts: [
     {
@@ -34,6 +37,12 @@ vi.mock('../../data/posts', () => ({
       date: 'Jan 2, 2025',
       title: 'Math Post',
       content: String.raw`<p>Inline \(Q_i^l(s, a_J)\) costs $5 and $10.</p><p>$$V_i^l = \max_{a_i' \in \mathcal{A}_i} \underbrace{P(\tilde{g}_j)}_{\text{goal}} \tag{4}$$</p>`,
+    },
+    {
+      id: 'diagram',
+      date: 'Jan 3, 2025',
+      title: 'Diagram Post',
+      content: '<pre class="mermaid">flowchart LR\n  A --> B</pre>',
     },
   ],
 }));
@@ -107,5 +116,32 @@ describe('PostPage', () => {
     expect(container.querySelectorAll('.katex-display').length).toBe(1);
     expect(container.querySelector('.katex-error')).toBeNull();
     expect(container.textContent).toContain('costs $5 and $10.');
+  });
+
+  it('renders mermaid diagrams only in posts that have them', async () => {
+    vi.mocked(useParams).mockReturnValue({ id: 'diagram' });
+
+    const { container } = render(
+      <MemoryRouter>
+        <PostPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(mermaid.run).toHaveBeenCalledTimes(1));
+    const { nodes } = mermaid.run.mock.calls[0][0];
+    expect([...nodes]).toEqual([container.querySelector('pre.mermaid')]);
+  });
+
+  it('does not load mermaid for posts without diagrams', async () => {
+    vi.mocked(useParams).mockReturnValue({ id: 'one' });
+
+    render(
+      <MemoryRouter>
+        <PostPage />
+      </MemoryRouter>
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mermaid.run).not.toHaveBeenCalled();
   });
 });
