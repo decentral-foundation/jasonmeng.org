@@ -105,3 +105,74 @@
   color: #6b7280;
   font-size: 0.9em;
 }
+
+.prose hr {
+  margin: 2em 0;
+  border-color: #e5e7eb;
+}
+
+/* Mermaid diagrams: hide the source text until it is replaced by an SVG */
+.prose pre.mermaid {
+  margin: 1.5em 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.prose pre.mermaid:not([data-processed]) {
+  visibility: hidden;
+}
+
+/* Wide tables scroll instead of breaking the layout */
+.prose .table-wrap {
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid #e5e7eb;
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose thead th {
+  background-color: #f8f9fa;
+}
+
+.prose tbody th {
+  font-weight: 600;
+}
+
+.prose .sources {
+  font-size: 0.9em;
+  color: #4b5563;
+}
+
+.prose blockquote {
+  border-left: 4px solid #00463c;
+  background-color: #f8f9fa;
+  padding: 1em 1.25em 0.1em;
+  margin: 1.5em 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.prose pre.mermaid svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Comparison table: highlight the winning column */
+.prose table.compare td.win {
+  background-color: #f1f9e4;
+}
+
+.prose table.compare thead th:last-child {
+  background-color: #e6f5c8;
+  color: #00463c;
+}

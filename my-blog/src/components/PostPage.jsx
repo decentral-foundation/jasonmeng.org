@@ -34,6 +34,31 @@ function PostPage() {
     return () => { cancelled = true; };
   }, [post]);
 
+  // Render diagrams written as <pre class="mermaid">...</pre>.
+  // Mermaid is loaded lazily, only for posts that contain a diagram.
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el || !post.content.includes('class="mermaid"')) return;
+    let cancelled = false;
+    import('mermaid').then(({ default: mermaid }) => {
+      if (cancelled) return;
+      // SVG text labels, not HTML ones: the post's .prose styles (paragraph
+      // margins, <pre> white-space) leak into HTML labels and clip them.
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'neutral',
+        // Time-based ids can repeat when diagrams render in the same
+        // millisecond, and diagrams that share an id break each other.
+        deterministicIds: true,
+        htmlLabels: false,
+        flowchart: { htmlLabels: false, wrappingWidth: 400 },
+      });
+      mermaid.run({ nodes: el.querySelectorAll('pre.mermaid') });
+    });
+    return () => { cancelled = true; };
+  }, [post]);
+
   const handleLoginClick = () => {
     console.log('Login button clicked');
 
