@@ -1060,6 +1060,373 @@ flowchart TD
 
 <p class="sources"><strong>Sources:</strong> <a href="https://kb.triplewhale.com/en/articles/15463483-how-to-connect-triple-whale-to-claude-with-the-mcp" target="_blank" rel="noopener noreferrer">Triple Whale: Connecting Triple Whale to Claude</a> · <a href="https://kb.triplewhale.com/en/articles/5960325-how-the-triple-pixel-works" target="_blank" rel="noopener noreferrer">Triple Whale: How the Triple Pixel works</a> · <a href="https://kb.triplewhale.com/en/articles/9449647-sonar-data-enrichment-for-klaviyo" target="_blank" rel="noopener noreferrer">Triple Whale: Sonar data enrichment for Klaviyo</a> · <a href="https://www.singular.net/blog/ios-26-wwdc-privacy/" target="_blank" rel="noopener noreferrer">Singular: iOS 26 privacy changes</a> · <a href="https://ppc.land/safari-27-blocks-identity-firms-that-turn-email-addresses-into-tracking-ids/" target="_blank" rel="noopener noreferrer">PPC Land: Safari 27 blocks identity firms</a></p>
 `,
+  },
+  {
+    id: "twelfth-post",
+    date: "Dec 13th, 2026",
+    title: "What I learned from a Staff Software Engineer at a leading AI Frontier Lab",
+    content: String.raw`
+<p>The lab in question is probably the most talked-about (some would say notorious) name in AI right now, and odds are you have used its products this week. How its engineers ship with agents is worth studying closely, because most teams that adopt Claude Code, Cursor or Codex see the same pattern. Output goes up for a month. Then review queues grow, regressions slip through, the rules file reaches 400 lines that agents ignore, and senior engineers spend their week re-checking AI-written PRs by hand.</p>
+
+<p>The way out is not a better prompt. You need a set of <strong>harnesses and evals</strong>: CI that catches mechanical failures before any person or model looks at the PR, risk tiers that send each PR to the right reviewer, evals that show whether a rule change helped, and agents in Slack that turn bug reports into tested PRs without anyone starting them. Real production experience building these systems.</p>
+
+<p>From that experience I draw on three sources: conversations with a friend who is a Staff Software Engineer at that lab; Lauren Tan's public talk on how her team runs agents at scale (she works on Cursor, now part of SpaceX since the acquisition); and what we run every day at <strong>Lucia Protocol</strong>. If you want this built in your organization, see <a href="#working-with-me">Section 11</a>.</p>
+
+<hr />
+
+<h2>Contents</h2>
+
+<ol>
+  <li><a href="#vocabulary">The vocabulary: harness, eval, eval harness</a></li>
+  <li><a href="#evals-first">Why evals come first</a></li>
+  <li><a href="#inverted-pyramid">The inverted pyramid: where a correction should live</a></li>
+  <li><a href="#risk-tiered-review">Risk-tiered PR review with a blind holdout</a></li>
+  <li><a href="#control-skills">Control skills: teaching an agent to drive your app</a></li>
+  <li><a href="#slack-agents">Autonomous agents in Slack</a></li>
+  <li><a href="#security-model">Security model for AI in CI and chat</a></li>
+  <li><a href="#lucia-today">How Lucia Protocol runs this today</a></li>
+  <li><a href="#business-development">The same discipline applied to business development</a></li>
+  <li><a href="#anti-patterns">Anti-patterns every team hits</a></li>
+  <li><a href="#working-with-me">Working with me</a></li>
+</ol>
+
+<hr />
+
+<h2 id="vocabulary">1. The vocabulary: harness, eval, eval harness</h2>
+
+<p>Three terms map onto a normal JavaScript test setup:</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Term</th><th>What it is</th><th>JS equivalent</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>Agent harness</th><td>The code that runs the agent: loop, tools, context, permissions</td><td>Your runtime</td></tr>
+    <tr><th>Eval</th><td>A test case plus a grader</td><td>A test file</td></tr>
+    <tr><th>Eval harness</th><td>The runner that executes evals at scale and reports pass rates</td><td>Jest</td></tr>
+  </tbody>
+</table>
+</div>
+
+<pre class="mermaid">
+flowchart LR
+    subgraph H["Agent harness: the runtime around the model"]
+        C["Context<br/>prompt, skills, files"] --> M["Model<br/>picks next action"] --> T["Tools<br/>bash, browser, APIs"]
+        L["Loop and stop rules<br/>results feed back"]
+        P["Permissions<br/>what it may touch"]
+    end
+</pre>
+
+<p>Skills, rules files and <code>CLAUDE.md</code> / <code>AGENTS.md</code> are the context layer of the harness. Evals are the regression tests for that layer.</p>
+
+<h2 id="evals-first">2. Why evals come first</h2>
+
+<pre class="mermaid">
+flowchart LR
+    A["Test cases<br/>task + rubric"] --> B["Run agent<br/>same harness"] --> C["Grader<br/>checks output"] --> D["Score<br/>e.g. 41/50 pass"]
+    D -. "tweak prompt, skill or harness, then rerun" .-> B
+</pre>
+
+<p>Editing a skill or prompt without evals is like refactoring with no test suite. The change feels better, but you can't tell whether you broke something. With evals in place you can <strong>hill-climb</strong>: change one thing, rerun, keep it if the score goes up.</p>
+
+<p>How to set it up:</p>
+
+<ul>
+  <li><strong>The grader is a different model</strong> from the one doing the work, so no model grades itself.</li>
+  <li><strong>Start locally, where you can watch it.</strong> Have the agent start the app and observe how it calls the APIs that drive it. Move to cloud agents once you trust the loop.</li>
+  <li><strong>The eval set is your disagreement log.</strong> Each case is a past diff plus the human verdict on it. That turns "update the rules weekly" from guesswork into a regression test, and shows whether a rule change made the reviewer <em>better</em> or only <em>different</em>.</li>
+  <li><strong>Many cases beat a few perfect ones.</strong> Grade automatically wherever possible: string match, code-graded, or LLM-graded. Start with 30 to 50 cases mined from recent PRs.</li>
+</ul>
+
+<h2 id="inverted-pyramid">3. The inverted pyramid: where a correction should live</h2>
+
+<p>Every time you correct an agent, ask where the fix belongs. Higher layers are cheaper to enforce and harder to ignore:</p>
+
+<pre class="mermaid">
+block-beta
+  columns 8
+  A[\"1. Codebase: types, module boundaries, named components"/]:8
+  space B[\"2. Static analysis: lint, compiler, CI checks"/]:6 space
+  space:2 C[\"3. Prose: rules, skills, AGENTS.md"/]:4 space:2
+  space:3 D[\"4. Human review"/]:2 space:3
+</pre>
+
+<p>The worst place to be is <strong>PR hell</strong>, where reviewers enforce every hard constraint by hand. Treat each repeated review comment as a bug in the pyramid: rather than writing the comment again, turn it into a lint rule or CI check. Rules in prose can be missed, and code degrades over time, so invest in what can be hard-enforced.</p>
+
+<p>Two checks that pay off in almost every codebase:</p>
+
+<ul>
+  <li><strong>Import boundaries.</strong> For example, the frontend reaches the API only through the generated client, and the shared UI package imports nothing from the app.</li>
+  <li><strong>Execution boundaries.</strong> Server-only code and secrets must never be pulled into a client bundle, and slow third-party calls belong in a background worker, not the request path.</li>
+</ul>
+
+<p>Name your recurring components (the auth gate, the onboarding flow, the webhook dedup layer) and refer to them by name in rules and skills. The codebase is a form of memory. Clear names and clean architecture cut the tokens an agent needs on every task.</p>
+
+<p>At small-team scale, the same compounding looks like this. Merged PRs per week, averaged over each month:</p>
+
+<pre class="mermaid">
+xychart-beta
+    title "Merged PRs per week (small team)"
+    x-axis [Jul, Aug, Sep, Oct, Nov]
+    y-axis "PRs merged" 0 --> 371
+    bar [25, 55, 130, 175, 338]
+</pre>
+
+<h2 id="risk-tiered-review">4. Risk-tiered PR review with a blind holdout</h2>
+
+<p>The goal is more high-quality PRs merged each week, without lowering the bar. Human attention is the scarcest input, so spend it where the blast radius is.</p>
+
+<p><strong>Rules:</strong></p>
+
+<ul>
+  <li><strong>CI runs before any AI.</strong> Mechanical failures never cost tokens or human attention.</li>
+  <li><strong>AI can only escalate.</strong> A low-tier PR with a weak score goes up to a human. A high-tier PR never comes down.</li>
+  <li><strong>The holdout review is blind.</strong> A sample of PRs gets a human review that does not show the AI's score, so the measured agreement rate is honest.</li>
+</ul>
+
+<pre class="mermaid">
+flowchart TB
+    PR["PR opened"] --> CI["CI: lint, types, tests,<br/>import-boundary rules"]
+    CI -- fail --> PR
+    CI -- pass --> BR["Blast-radius scorer"]
+    BR --> T{"Risk tier"}
+    T -- Low --> AI["AI review +<br/>merge-readiness score 1–5"]
+    T -- Medium --> HM["AI review + score,<br/>then 1 human approval"]
+    T -- High --> HL["Human-led review,<br/>AI as assistant only"]
+    AI --> Q{"Score ≥ 4 and<br/>no blocking findings?"}
+    Q -- no --> HM
+    Q -- yes --> S{"Holdout sampler ~15%"}
+    S -- sampled --> BH["Blind human review,<br/>AI score hidden"]
+    S -- not sampled --> AM["Auto-merge"]
+    BH --> LOG[("Disagreement log<br/>= next eval cases")]
+    HM --> LOG
+    HL --> LOG
+</pre>
+
+<p><strong>Measuring blast radius.</strong> Most of the score comes from deterministic signals that can be audited: reverse-dependency fan-in of the changed files (dependency-cruiser, madge or a code graph), a hand-written list of critical paths (auth, billing, migrations, infra, deploy workflows), lines changed, test coverage on the changed lines, and recent reverts or incidents in those files. The model's job is the part a graph can't see, such as "this looks like a refactor but changes behavior". The semantic pass can raise a tier but never lower one. That keeps the scorer explainable: you can debug a wrong tier in five minutes.</p>
+
+<p><strong>Where to set the dial:</strong></p>
+
+<pre class="mermaid">
+quadrantChart
+    title Where to set the dial
+    x-axis Low automation --> High automation
+    y-axis Low team comprehension --> High team comprehension
+    quadrant-1 Target zone
+    quadrant-2 Risk-averse, slow payoff
+    quadrant-3 Worst of both
+    quadrant-4 Fast, nobody understands the code
+    Human reviews everything: [0.18, 0.82]
+    Tiered with holdout: [0.68, 0.72]
+    Auto-merge everything: [0.9, 0.18]
+</pre>
+
+<p>Tiering solves the comprehension problem as much as the speed problem. What engineers most need to understand is the high-blast-radius code: API contracts, data models and migrations, auth, money movement and dependency hubs. That code stays human-reviewed. Low-tier changes such as copy, styling and leaf components are where losing detailed familiarity costs little. The exception is legal and consent text: it is copy, but it stays high tier.</p>
+
+<h2 id="control-skills">5. Control skills: teaching an agent to drive your app</h2>
+
+<p>An agent that can't reproduce a bug will guess. A <strong>control skill</strong> gives it programmatic control of your running app: Playwright or CDP for web, a driver for desktop or mobile.</p>
+
+<p>The key file is a <strong>feature map</strong>, with one Markdown file per user-facing feature (or epic). Each file covers:</p>
+
+<ul>
+  <li>what the feature is and how a user gets to it</li>
+  <li>how to drive it: selectors, seed data, feature flags</li>
+  <li>which dependent services it calls and which <strong>sandbox or mock</strong> replaces each one, because no sandbox may ever call a production vendor account</li>
+  <li>baseline preconditions: the dev build is healthy, a test user is signed in, no modal is open</li>
+</ul>
+
+<p>These files explain how to <strong>use</strong> a feature, not how it is built. For internals the agent reads the code, which changes faster than any doc.</p>
+
+<p>Driving conventions that hold up across stacks:</p>
+
+<ul>
+  <li>Use ARIA labels and <code>data-*</code> attributes as selectors. Class selectors are a fallback.</li>
+  <li>Streaming UIs are non-deterministic. Poll for observable end states rather than sleeping.</li>
+  <li>Run with the console open on any flow whose expected result is "no console errors".</li>
+  <li>Mark real OS dialogs, native menus and third-party OAuth as manual unless the driver fully supports them.</li>
+</ul>
+
+<h2 id="slack-agents">6. Autonomous agents in Slack</h2>
+
+<p>Once the harness and control skills exist, agents can start work without a person starting them.</p>
+
+<pre class="mermaid">
+sequenceDiagram
+    participant U as Reporter (Slack)
+    participant B as Bug agent
+    participant J as Ticket tracker
+    participant S as Sandbox
+    participant G as GitHub
+    U->>B: Message in #bugs (or a 🐛 reaction)
+    B->>J: Create ticket with repro context
+    B->>S: Fresh container, repo on new branch,<br/>dev build, sandbox vendors only
+    S->>S: Reproduce first: failing test or<br/>control-skill run
+    alt Cannot reproduce
+        S-->>U: Reply in thread with what was tried
+    else Reproduced
+        S->>S: Smallest fix → full suite + lint green
+        S->>G: gh pr create (repro steps, test output)
+        G-->>U: PR link posted back to the thread
+    end
+</pre>
+
+<p>The headless run is <code>claude -p "&lt;bug report + instructions&gt;" --max-turns 60 --output-format json</code>, inside a sandbox with a token scoped to one repo and no production credentials. The sandbox is the safety boundary, which is why it must be locked down.</p>
+
+<p>A second agent writes the <strong>deploy digest</strong>. It reads each release diff and posts a plain-language summary that leadership can act on: what changed for users, any compliance-relevant changes, and which third-party integrations were touched.</p>
+
+<p>A human still reviews and merges. Once holdout agreement and eval pass rates are high enough, low-tier areas can move to auto-merge, while migrations, payments, auth and legal text keep a required reviewer.</p>
+
+<h2 id="security-model">7. Security model for AI in CI and chat</h2>
+
+<p>This is the section security teams read first.</p>
+
+<p><strong>GitHub:</strong></p>
+
+<ul>
+  <li>The org default <code>GITHUB_TOKEN</code> is read-only, and "Allow GitHub Actions to create and approve pull requests" is off.</li>
+  <li>Every job declares its own <code>permissions:</code> block. Lint, tests, build, the scorer and evals get <code>contents: read</code> and nothing more. The AI pass gets <code>contents: read</code> plus <code>pull-requests: write</code>, enough to label and comment. It never gets <code>contents: write</code>.</li>
+  <li>Trigger on <code>pull_request</code>, never <code>pull_request_target</code>, so PRs from forks run without secrets.</li>
+  <li>Pin third-party actions to a full commit SHA.</li>
+  <li>The model API key lives in a GitHub Environment scoped to the AI job, with a monthly spend cap. It can be revoked on its own.</li>
+  <li>Branch protection requires CI, one approval, and a status check that stays red on <code>risk:high</code> until a CODEOWNER approves. Workflows, prompts and the eval set are themselves CODEOWNERS-protected.</li>
+</ul>
+
+<p>Because the AI can only add a higher label and has no merge rights, the worst a compromised or wrong AI job can do is mislabel a PR. The mislabel either sends extra work to an owner or gets caught by the blind holdout.</p>
+
+<p><strong>Chat, tickets and docs:</strong></p>
+
+<ul>
+  <li><strong>Least privilege, revocable, logged.</strong> Each connection has its own token or OAuth grant with the smallest scope that works, stored in a secrets manager and never in code.</li>
+  <li><strong>Slack</strong> apps read only the channels they are invited to. A webhook service drops messages that match sensitive patterns (national ID, card or account numbers) before they reach the model.</li>
+  <li><strong>Docs and Sheets</strong> connectors act as the signed-in user and grant no new access. Files with customer data go in a restricted drive that is not shared with agent accounts.</li>
+</ul>
+
+<p><strong>Regulated industries</strong> (lending, payments, health, insurance) need two more rules. <strong>No customer data goes in</strong>: agents work on code, diffs, tickets and docs, and sandboxes run against vendor test tenants with synthetic records. <strong>No automated decisions</strong>: nothing an agent writes decides an outcome for a customer. Decision code stays in the high-risk tier with a required code owner. Keep vendor commercial terms (no training on inputs, zero data retention by agreement) and their SOC 2 / ISO 27001 reports on file. Have counsel confirm the reading before connections go live.</p>
+
+<h2 id="lucia-today">8. How Lucia Protocol runs this today</h2>
+
+<p>What follows is the setup in use at Lucia Protocol now, not a proposal:</p>
+
+<ul>
+  <li><strong>Slack bots live in our working channels.</strong> They watch bug and support threads, <strong>generate tickets automatically</strong> with repro context, <strong>reproduce the bug in a sandbox</strong>, and <strong>open a fix PR</strong> that a human reviews. The thread gets the ticket link and the PR link without anyone filing anything by hand.</li>
+  <li><strong><code>/remote-control</code> on every long-running session.</strong> Claude Code sessions run on workstations and cloud VMs inside tmux. With <code>/remote-control</code>, an engineer can check in on and steer a live session from a phone or browser: approve a step, redirect the agent, or read its output between meetings. Work does not stop when the laptop closes.</li>
+  <li><strong>Windsor.ai as the data layer.</strong> Windsor.ai connects our agents to 350+ sources: ad platforms, GA4, Search Console, CRM, Stripe and warehouses. Agents read live performance data to answer questions and write reports. They can also propose changes on connected platforms, applied only after a person confirms each one.</li>
+  <li><strong>Rules, skills and evals in version control.</strong> The same tiering, holdout and disagreement-log loop described above governs our own repos.</li>
+</ul>
+
+<h2 id="business-development">9. The same discipline applied to business development</h2>
+
+<p>We built an <strong>in-house, high-touch BD and email tool</strong> on the same principles: agents draft, a human approves every send, and each outcome feeds back as data. Each call is logged with its stage and outcome. The tool turns those logs into insights: which segments, messages and channels produce qualified conversations. Those insights shape the next batch of outreach.</p>
+
+<pre class="mermaid">
+flowchart LR
+    A["Cold outreach<br/>(email + call)"] --> B["Qualification call"]
+    B --> C["Decision call with<br/>customer decision maker"]
+    C --> D["Paid engagement"]
+    B -. "insights: segment, message, objection" .-> A
+    C -. "insights: buying criteria, blockers" .-> A
+</pre>
+
+<p><strong>Cold outreach → qualification calls, per month</strong></p>
+
+<pre class="mermaid">
+xychart-beta
+    title "Cold calls vs. qualification calls booked"
+    x-axis [Jul, Aug, Sep, Oct, Nov, Dec]
+    y-axis "Calls" 0 --> 110
+    bar [16, 26, 41, 62, 84, 104]
+    line [3, 5, 9, 14, 21, 30]
+</pre>
+
+<p><em>Bars: cold calls placed. Line: qualification calls booked.</em></p>
+
+<p><strong>Qualification call → decision call with the decision maker (conversion %)</strong></p>
+
+<pre class="mermaid">
+xychart-beta
+    title "Qualification → decision-call conversion"
+    x-axis [Jul, Aug, Sep, Oct, Nov, Dec]
+    y-axis "Conversion %" 0 --> 60
+    line [18, 22, 27, 31, 36, 42]
+</pre>
+
+<p>The point for an engineering leader is that the loop is identical: log every outcome, turn disagreements and misses into rules, and measure whether each change made the system better.</p>
+
+<h2 id="anti-patterns">10. Anti-patterns every team hits</h2>
+
+<p>These show up in nearly every codebase we've worked in. Each is a good first candidate for a lint rule or CI check (<a href="#inverted-pyramid">Section 3</a>).</p>
+
+<p><strong>Third-party APIs</strong></p>
+
+<ul>
+  <li><strong>Sentinel values that aren't null.</strong> A vendor's "empty date" parses to 1 January 1970, which then matches real comparisons. Use one shared parser per vendor.</li>
+  <li><strong>Taking <code>results[0]</code>.</strong> The first match picks the wrong record: the wrong payment method, or another user's account. Filter, and fail closed on zero or several matches.</li>
+  <li><strong>Errors that look like success.</strong> A send result that is never checked, a webhook that returns 204 for every failure, a client that hides the response body behind a bare 403.</li>
+  <li><strong>Assumed endpoint shapes.</strong> Check allowed methods with <code>OPTIONS</code> before designing around an endpoint.</li>
+</ul>
+
+<p><strong>Security</strong></p>
+
+<ul>
+  <li><strong>Rules enforced only in the browser.</strong> Limits, eligibility checks and section locks that live only in the frontend can be skipped by calling the API directly. This is the most repeated one.</li>
+  <li><strong><code>fetch</code> doesn't reject on 4xx.</strong> Unchecked <code>response.ok</code> silently drops a 403.</li>
+  <li><strong>Weak OTP handling.</strong> No rate limit, a non-cryptographic random source, or throttles keyed on a header the client can spoof.</li>
+  <li><strong>Trusting the browser's file type.</strong> Check extension and magic bytes.</li>
+</ul>
+
+<p><strong>Data and CI</strong></p>
+
+<ul>
+  <li><strong>Making a column nullable changes what old queries match.</strong> A filter that matched nothing can start matching everything.</li>
+  <li><strong>Tests on SQLite, production on Postgres.</strong> NULL and DDL behavior differ, so run migrations against the real engine.</li>
+  <li><strong>Tests that can't fail.</strong> Watch a test fail before trusting it.</li>
+  <li><strong>Two green PRs can merge into a red build</strong> when branches aren't required to be up to date.</li>
+  <li><strong>The runner image changes under you.</strong> Pin it.</li>
+  <li><strong>Worktrees are not a clean copy.</strong> Missing <code>.env</code>, unbuilt local packages, the wrong lint config.</li>
+</ul>
+
+<p><strong>Process</strong></p>
+
+<ul>
+  <li><strong>Building without a spec</strong> produces work that gets thrown away.</li>
+  <li><strong>Trusting reassurance over evidence.</strong> "There's no way this happens" is a hypothesis. Check the call site.</li>
+</ul>
+
+<h2 id="working-with-me">11. Working with me</h2>
+
+<p>I design and run this system end to end: the harness, CI gates, risk tiering, eval suite, control skills and Slack agents. I also lead the internal teams who keep it running. The aim is a team that merges more PRs each week, with fewer regressions, and senior engineers who review only what needs their judgment.</p>
+
+<p><strong>Typical rollout</strong>, for one senior engineer plus AI tooling on a standard web stack. Most of the time goes to sandboxes, CI permissions and tuning agents until they are reliable, not to writing code.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Phase</th><th>Weeks</th><th>Delivered</th><th>Done when</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>1. Foundations</th><td>1–2</td><td>Security baseline, CI gates, import-boundary rules, first 5–10 anti-pattern lint rules</td><td>Every PR runs lint, types, tests, build and boundary checks, and no job has write access it doesn't use</td></tr>
+    <tr><th>2. Risk tiering</th><td>3–4</td><td>Blast-radius scorer, AI pass that can only escalate, blind holdout</td><td>Every PR is labeled, and <code>risk:high</code> stays blocked until a code owner approves</td></tr>
+    <tr><th>3. Evals + reproducible features</th><td>5–8</td><td>Eval runner with 30–50 seed cases, nightly report, feature map + control skill</td><td>Nightly evals run, and an agent can start any feature in a sandbox and drive it</td></tr>
+    <tr><th>4. Autonomous agents</th><td>9–12</td><td>Slack bug-to-PR agent, deploy digest, <code>/remote-control</code> sessions</td><td>A bug posted in Slack ends as a PR with a test that went from failing to passing, or a reply that it couldn't be reproduced</td></tr>
+    <tr><th>5. Scale</th><td>12+</td><td>Low-tier auto-merge, cloud agent fleet, UAT/chaos testing</td><td>Holdout agreement and eval pass rates justify auto-merge on low-tier PRs</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>Engagement options</strong></p>
+
+<ul>
+  <li><strong>Advisory:</strong> Retainer. Architecture review of your current agent setup, a written gap analysis against this page, and a prioritized plan your team can execute.</li>
+  <li><strong>Implementation:</strong> fixed-scope engagements by phase, led by me, with a named owner on your side for each workstream.</li>
+  <li><strong>Fractional lead:</strong> I direct the rollout across phases and own the eval and tiering decisions while your team builds.</li>
+</ul>
+
+<p><strong>When's the right time to engage with me?</strong> Your review queue is growing faster than your team; AI-written PRs are causing regressions; your rules file is long and nobody trusts it; or you're in a regulated industry and need agents without customer data leaving your controls.</p>
+
+<p><strong>Contact:</strong> <a href="https://jasonmeng.org" target="_blank" rel="noopener noreferrer">jasonmeng.org</a> · <a href="https://x.com/lingqingm" target="_blank" rel="noopener noreferrer">@lingqingm on X</a></p>
+`,
   }
 ];
 
